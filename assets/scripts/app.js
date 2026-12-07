@@ -15,21 +15,37 @@ angular.module('sodalicious', ['firebaseHelper'])
 			startTime = +now();
 		};
 		
-		var clicks = $firebaseHelper.array('clicks');
-		var loaded = $firebaseHelper.object('count').$bindTo($scope, 'count');
+		// Read the public count only; click history is intentionally private.
+		var clicks = new Firebase('https://sodalicious.firebaseio.com/clicks');
+		var countRef = new Firebase('https://sodalicious.firebaseio.com/count');
+		$scope.count = $firebaseHelper.object('count');
+		var loaded = $scope.count.$loaded();
 		$scope.pop = function(){
+			if ($scope.popping || $scope.popped) return;
+			$scope.popping = true;
+			$scope.popError = false;
 			loaded.then(function(){
-				$scope.popped = true;
-				$scope.count.$value = ($scope.count.$value || 0) + 1;
-				clicks.$add({
-					timestamp: now().toString(),
-					waited: Math.round((+now() - startTime) / 1000),
-					useragent: navigator.userAgent,
-				});
-				
-				$timeout(function(){
-					$scope.poppedDone = true;
-				}, 600);
+				countRef.transaction(function(count){
+					return (count || 0) + 1;
+				}, function(error, committed){
+					$scope.$evalAsync(function(){
+						$scope.popping = false;
+						if (error || !committed) {
+							$scope.popError = true;
+							return;
+						}
+						$scope.popped = true;
+						clicks.push({
+							timestamp: now().toString(),
+							waited: Math.min(31536000, Math.max(0, Math.round((+now() - startTime) / 1000))),
+							useragent: navigator.userAgent.slice(0, 2048),
+						});
+						$timeout(function(){ $scope.poppedDone = true; }, 600);
+					});
+				}, false);
+			}, function(){
+				$scope.popping = false;
+				$scope.popError = true;
 			});
 		};
 		

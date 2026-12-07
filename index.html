@@ -86,6 +86,7 @@
 						<div>I do too!</div>
 					</div>
 				</a>
+				<p ng-if="popError" role="alert">Could not save your click. Please try again.</p>
 				<ul class="list-unstyled pops">
 					<li ng-repeat="pop in 'abcdefghijklmnopqrstuvwxyz'.split('')" class="pop" popper="$index">
 						<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
@@ -159,6 +160,6 @@
 	<script src="//cdn.rawgit.com/mismith/angularfire-helper/2.0.2/angularfire-helper.min.js"></script>
 		
 	<script src="//cdnjs.cloudflare.com/ajax/libs/fastclick/1.0.3/fastclick.min.js"></script>
-	<script src="/assets/js/base.min.js?v=1"></script>
+	<script src="/assets/js/base.min.js?v=security-20261207"></script>
 </body>
 </html>

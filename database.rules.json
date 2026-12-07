@@ -1,0 +1,21 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "count": {
+      ".read": true,
+      ".write": "data.isNumber() && newData.isNumber() && newData.val() === data.val() + 1",
+      ".validate": "newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= 9007199254740991"
+    },
+    "clicks": {
+      "$click": {
+        ".write": "!data.exists() && newData.exists() && $click.matches(/^[-0-9A-Z_a-z]{20}$/)",
+        ".validate": "newData.hasChildren(['timestamp', 'waited', 'useragent'])",
+        "timestamp": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
+        "waited": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31536000 && newData.val() % 1 === 0" },
+        "useragent": { ".validate": "newData.isString() && newData.val().length <= 2048" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
